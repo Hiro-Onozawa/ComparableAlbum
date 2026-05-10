@@ -399,6 +399,271 @@
         .empty-state-text {
             font-size: 18px;
         }
+
+        .image-card {
+            cursor: pointer;
+        }
+
+        .comparison-view-modal {
+            z-index: 2000 !important;
+        }
+
+        .comparison-view-content {
+            width: 95%;
+            max-width: 1200px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .comparison-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-close-btn {
+            background-color: #666;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .comparison-close-btn:hover {
+            background-color: #555;
+        }
+
+        .comparison-body {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .comparison-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .comparison-display {
+            flex: 1;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .comparison-side-by-side {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        .comparison-side-image {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .comparison-side-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .comparison-overlay {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .comparison-overlay-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            max-height: 500px;
+        }
+
+        .comparison-overlay-base {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .comparison-overlay-base img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .comparison-overlay-top {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .comparison-overlay-top img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .comparison-slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .comparison-slider {
+            flex: 1;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #ddd;
+            outline: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .comparison-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #2196F3;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        .comparison-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #2196F3;
+            cursor: pointer;
+            border-radius: 50%;
+            border: none;
+        }
+
+        .comparison-controls {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .comparison-method-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .comparison-method-btn {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            background-color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .comparison-method-btn.active {
+            border-color: #2196F3;
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .comparison-method-btn:hover {
+            border-color: #2196F3;
+        }
+
+        .comparison-sidebar {
+            width: 200px;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #ddd;
+            padding-left: 20px;
+            overflow-y: auto;
+        }
+
+        .comparison-sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .comparison-thumbnails {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .comparison-thumbnail-item {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .comparison-thumbnail-item:hover {
+            transform: scale(1.05);
+        }
+
+        .comparison-thumbnail-item.selected {
+            border-color: #2196F3;
+            border-width: 4px;
+        }
+
+        .comparison-thumbnail-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
     </style>
 </head>
 <body>
@@ -462,6 +727,30 @@
             <div class="modal-buttons">
                 <button type="button" class="btn-cancel" onclick="closeConfirmDelete()">キャンセル</button>
                 <button type="button" class="btn-save" onclick="confirmDeleteComparison()">削除</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="comparisonViewModal" class="modal comparison-view-modal" onclick="closeComparisonView(event)">
+        <div class="modal-content comparison-view-content" onclick="event.stopPropagation()">
+            <div class="comparison-header">
+                <h2 style="margin: 0; font-size: 20px;">画像比較</h2>
+                <button type="button" class="comparison-close-btn" onclick="closeComparisonView()">閉じる</button>
+            </div>
+            <div class="comparison-body">
+                <div class="comparison-area">
+                    <div class="comparison-display" id="comparisonDisplay"></div>
+                    <div class="comparison-controls">
+                        <div class="comparison-method-group">
+                            <button type="button" class="comparison-method-btn active" onclick="setComparisonMethod('side-by-side')">横に並べて比較</button>
+                            <button type="button" class="comparison-method-btn" onclick="setComparisonMethod('overlay')">重ねて比較</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="comparison-sidebar">
+                    <div class="comparison-sidebar-title">比較対象を選択</div>
+                    <div class="comparison-thumbnails" id="comparisonThumbnails"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -615,15 +904,15 @@
                 }
 
                 gallery.innerHTML = images.map(image => `
-                    <div class="image-card">
+                    <div class="image-card" onclick="openComparisonView(${image.id})">
                         <div class="image-preview">
                             <img src="${image.imageBase64}" alt="${image.title}">
-                            <button type="button" class="btn-add-comparison" onclick="openComparisonModal(${image.id})">+</button>
+                            <button type="button" class="btn-add-comparison" onclick="event.stopPropagation(); openComparisonModal(${image.id})">+</button>
                         </div>
                         <div class="image-info">
                             <div class="image-header">
                                 <div class="image-title">${escapeHtml(image.title)}</div>
-                                <button type="button" class="btn-edit" onclick="openEditModal(${image.id})">編集</button>
+                                <button type="button" class="btn-edit" onclick="event.stopPropagation(); openEditModal(${image.id})">編集</button>
                             </div>
                             <div class="image-memo">${escapeHtml(image.memo)}</div>
                         </div>
@@ -760,6 +1049,131 @@
                 closeConfirmDelete();
                 renderComparisonImages(currentComparisonImageId);
             });
+        }
+
+        let currentViewingImageId = null;
+        let currentComparisonImageId_view = null;
+        let currentComparisonMethod = 'side-by-side';
+
+        async function openComparisonView(imageId) {
+            const image = await getImageById(imageId);
+            if (!image) return;
+
+            currentViewingImageId = imageId;
+            const comparisons = await getComparisonsByImageId(imageId);
+
+            if (comparisons.length === 0) {
+                alert('この画像には比較画像が登録されていません。\nまず比較画像を登録してください。');
+                return;
+            }
+
+            currentComparisonImageId_view = comparisons[0].id;
+            currentComparisonMethod = 'side-by-side';
+
+            renderComparisonThumbnails(comparisons);
+            renderComparisonDisplay(image, comparisons[0]);
+            updateComparisonMethodButtons();
+
+            document.getElementById('comparisonViewModal').classList.add('active');
+        }
+
+        function closeComparisonView(event) {
+            if (event && event.target.id !== 'comparisonViewModal') return;
+            document.getElementById('comparisonViewModal').classList.remove('active');
+            currentViewingImageId = null;
+            currentComparisonImageId_view = null;
+        }
+
+        function renderComparisonThumbnails(comparisons) {
+            const container = document.getElementById('comparisonThumbnails');
+            container.innerHTML = comparisons.map(comparison => `
+                <div class="comparison-thumbnail-item ${comparison.id === currentComparisonImageId_view ? 'selected' : ''}" onclick="selectComparisonImage(${comparison.id})">
+                    <img src="${comparison.imageBase64}" alt="比較画像">
+                </div>
+            `).join('');
+        }
+
+        async function selectComparisonImage(comparisonId) {
+            currentComparisonImageId_view = comparisonId;
+            const image = await getImageById(currentViewingImageId);
+            const comparisons = await getComparisonsByImageId(currentViewingImageId);
+            const selectedComparison = comparisons.find(c => c.id === comparisonId);
+
+            if (selectedComparison) {
+                renderComparisonThumbnails(comparisons);
+                renderComparisonDisplay(image, selectedComparison);
+            }
+        }
+
+        async function renderComparisonDisplay(image, comparison) {
+            const display = document.getElementById('comparisonDisplay');
+
+            if (currentComparisonMethod === 'side-by-side') {
+                display.innerHTML = `
+                    <div class="comparison-side-by-side">
+                        <div class="comparison-side-image">
+                            <img src="${image.imageBase64}" alt="元画像">
+                        </div>
+                        <div class="comparison-side-image">
+                            <img src="${comparison.imageBase64}" alt="比較画像">
+                        </div>
+                    </div>
+                `;
+            } else if (currentComparisonMethod === 'overlay') {
+                display.innerHTML = `
+                    <div class="comparison-overlay">
+                        <div class="comparison-overlay-container">
+                            <div class="comparison-overlay-base">
+                                <img src="${image.imageBase64}" alt="元画像">
+                            </div>
+                            <div class="comparison-overlay-top" id="comparisonOverlayTop" style="opacity: 0.5;">
+                                <img src="${comparison.imageBase64}" alt="比較画像">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="comparison-slider-container">
+                        <span style="font-size: 12px; color: #666; white-space: nowrap;">元画像</span>
+                        <input type="range" min="0" max="100" value="50" class="comparison-slider" id="comparisonSlider" oninput="updateOverlayOpacity(this.value)">
+                        <span style="font-size: 12px; color: #666; white-space: nowrap;">比較画像</span>
+                    </div>
+                `;
+            }
+        }
+
+        function updateOverlayOpacity(value) {
+            const opacity = value / 100;
+            const overlayTop = document.getElementById('comparisonOverlayTop');
+            if (overlayTop) {
+                overlayTop.style.opacity = opacity;
+            }
+        }
+
+        function setComparisonMethod(method) {
+            currentComparisonMethod = method;
+            updateComparisonMethodButtons();
+            refreshComparisonDisplay();
+        }
+
+        function updateComparisonMethodButtons() {
+            const buttons = document.querySelectorAll('.comparison-method-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if (currentComparisonMethod === 'side-by-side') {
+                buttons[0].classList.add('active');
+            } else if (currentComparisonMethod === 'overlay') {
+                buttons[1].classList.add('active');
+            }
+        }
+
+        async function refreshComparisonDisplay() {
+            const image = await getImageById(currentViewingImageId);
+            const comparisons = await getComparisonsByImageId(currentViewingImageId);
+            const selectedComparison = comparisons.find(c => c.id === currentComparisonImageId_view);
+
+            if (image && selectedComparison) {
+                renderComparisonDisplay(image, selectedComparison);
+            }
         }
 
         initDB().then(() => renderGallery()).catch(error => console.error('Database initialization failed:', error));
