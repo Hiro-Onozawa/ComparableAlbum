@@ -747,8 +747,13 @@
         </header>
 
         <div class="controls">
-            <button class="btn-register" onclick="openImageInput()">+ 画像を登録</button>
-            <input type="file" id="imageInput" accept="image/*" onchange="handleImageSelect(event)">
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-register" onclick="openImageInput()">+ 画像を登録</button>
+                <button class="btn-register" onclick="exportData()" style="background-color: #2196F3;">💾 エクスポート</button>
+                <button class="btn-register" onclick="importData()" style="background-color: #FF9800;">📂 インポート</button>
+                <input type="file" id="imageInput" accept="image/*" onchange="handleImageSelect(event)">
+                <input type="file" id="importFileInput" accept=".json" onchange="handleImportFileSelect(event)" style="display: none;">
+            </div>
             <div class="lock-toggle">
                 <span class="lock-toggle-label">🔒 ロック</span>
                 <label class="toggle-switch">
@@ -1267,19 +1272,139 @@
         }
 
         function updateRegisterButtonState() {
-            const registerBtn = document.querySelector('.btn-register');
-            if (registerBtn) {
+            const registerBtn = document.querySelectorAll('.btn-register');
+            registerBtn.forEach(btn => {
                 if (isLocked) {
-                    registerBtn.classList.add('btn-disabled');
+                    btn.classList.add('btn-disabled');
                 } else {
-                    registerBtn.classList.remove('btn-disabled');
+                    btn.classList.remove('btn-disabled');
                 }
-            }
+            });
         }
 
         function openImageInput() {
             if (isLocked) return;
             document.getElementById('imageInput').click();
+        }
+
+        async function getAllData() {
+            const images = await getImages();
+            const comparisons = await new Promise((resolve, reject) => {
+                const transaction = db.transaction(['comparisons'], 'readonly');
+                const store = transaction.objectStore('comparisons');
+                const request = store.getAll();
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => resolve(request.result);
+            });
+
+            return {
+                version: 1,
+                exportDate: new Date().toISOString(),
+                images: images,
+                comparisons: comparisons
+            };
+        }
+
+        function exportData() {
+            getAllData().then(data => {
+                const jsonString = JSON.stringify(data, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                const dateStr = new Date().toISOString().split('T')[0];
+                link.href = url;
+                link.download = `album_export_${dateStr}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }).catch(error => {
+                alert('エクスポートに失敗しました: ' + error.message);
+                console.error('Export error:', error);
+            });
+        }
+
+        function importData() {
+            document.getElementById('importFileInput').click();
+        }
+
+        async function handleImportFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+
+                    if (!data.version || !Array.isArray(data.images) || !Array.isArray(data.comparisons)) {
+                        throw new Error('無効なエクスポートファイル形式です');
+                    }
+
+                    const confirmImport = confirm(
+                        '既存のデータを上書きしてインポートします。\n' +
+                        `画像数: ${data.images.length}件\n` +
+                        `比較画像数: ${data.comparisons.length}件\n\n` +
+                        'よろしいですか？'
+                    );
+
+                    if (!confirmImport) {
+                        event.target.value = '';
+                        return;
+                    }
+
+                    await clearDatabase();
+                    await importData_internal(data);
+                    await renderGallery();
+                    alert('インポートが完了しました');
+                } catch (error) {
+                    alert('インポートに失敗しました: ' + error.message);
+                    console.error('Import error:', error);
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function clearDatabase() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['images', 'comparisons'], 'readwrite');
+                const imagesStore = transaction.objectStore('images');
+                const comparisonsStore = transaction.objectStore('comparisons');
+
+                const clearImages = imagesStore.clear();
+                const clearComparisons = comparisonsStore.clear();
+
+                clearImages.onerror = () => reject(clearImages.error);
+                clearComparisons.onerror = () => reject(clearComparisons.error);
+
+                transaction.oncomplete = () => resolve();
+                transaction.onerror = () => reject(transaction.error);
+            });
+        }
+
+        function importData_internal(data) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['images', 'comparisons'], 'readwrite');
+                const imagesStore = transaction.objectStore('images');
+                const comparisonsStore = transaction.objectStore('comparisons');
+
+                try {
+                    data.images.forEach(image => {
+                        imagesStore.add(image);
+                    });
+
+                    data.comparisons.forEach(comparison => {
+                        comparisonsStore.add(comparison);
+                    });
+                } catch (error) {
+                    reject(error);
+                    return;
+                }
+
+                transaction.oncomplete = () => resolve();
+                transaction.onerror = () => reject(transaction.error);
+            });
         }
 
         initDB().then(() => {
