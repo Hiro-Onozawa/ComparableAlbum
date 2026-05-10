@@ -664,6 +664,79 @@
             height: 100%;
             object-fit: cover;
         }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lock-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lock-toggle-label {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #f44336;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .btn-disabled {
+            opacity: 0.5;
+            cursor: not-allowed !important;
+        }
+
+        .btn-disabled:hover {
+            background-color: inherit !important;
+            opacity: 0.5;
+        }
     </style>
 </head>
 <body>
@@ -676,6 +749,13 @@
         <div class="controls">
             <button class="btn-register" onclick="openImageInput()">+ 画像を登録</button>
             <input type="file" id="imageInput" accept="image/*" onchange="handleImageSelect(event)">
+            <div class="lock-toggle">
+                <span class="lock-toggle-label">🔒 ロック</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="lockToggle" onchange="toggleLock(this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
         </div>
 
         <div id="gallery" class="gallery"></div>
@@ -759,6 +839,7 @@
         const DB_NAME = 'ComparatorAlbumDB';
         const DB_VERSION = 1;
         let db = null;
+        let isLocked = false;
 
         function initDB() {
             return new Promise((resolve, reject) => {
@@ -907,12 +988,12 @@
                     <div class="image-card" onclick="openComparisonView(${image.id})">
                         <div class="image-preview">
                             <img src="${image.imageBase64}" alt="${image.title}">
-                            <button type="button" class="btn-add-comparison" onclick="event.stopPropagation(); openComparisonModal(${image.id})">+</button>
+                            <button type="button" class="btn-add-comparison ${isLocked ? 'btn-disabled' : ''}" onclick="event.stopPropagation(); openComparisonModal(${image.id})">+</button>
                         </div>
                         <div class="image-info">
                             <div class="image-header">
                                 <div class="image-title">${escapeHtml(image.title)}</div>
-                                <button type="button" class="btn-edit" onclick="event.stopPropagation(); openEditModal(${image.id})">編集</button>
+                                <button type="button" class="btn-edit ${isLocked ? 'btn-disabled' : ''}" onclick="event.stopPropagation(); openEditModal(${image.id})">編集</button>
                             </div>
                             <div class="image-memo">${escapeHtml(image.memo)}</div>
                         </div>
@@ -921,6 +1002,7 @@
             } catch (error) {
                 console.error('Error rendering gallery:', error);
             }
+            updateRegisterButtonState();
         }
 
         function escapeHtml(text) {
@@ -932,6 +1014,7 @@
         let currentEditingId = null;
 
         function openEditModal(imageId) {
+            if (isLocked) return;
             getImageById(imageId).then(image => {
                 if (!image) return;
                 currentEditingId = imageId;
@@ -977,6 +1060,7 @@
         let deleteTargetId = null;
 
         async function openComparisonModal(imageId) {
+            if (isLocked) return;
             const image = await getImageById(imageId);
             if (!image) return;
 
@@ -1176,7 +1260,34 @@
             }
         }
 
-        initDB().then(() => renderGallery()).catch(error => console.error('Database initialization failed:', error));
+        function toggleLock(locked) {
+            isLocked = locked;
+            renderGallery();
+            updateRegisterButtonState();
+        }
+
+        function updateRegisterButtonState() {
+            const registerBtn = document.querySelector('.btn-register');
+            if (registerBtn) {
+                if (isLocked) {
+                    registerBtn.classList.add('btn-disabled');
+                } else {
+                    registerBtn.classList.remove('btn-disabled');
+                }
+            }
+        }
+
+        function openImageInput() {
+            if (isLocked) return;
+            document.getElementById('imageInput').click();
+        }
+
+        initDB().then(() => {
+            document.getElementById('lockToggle').checked = true;
+            isLocked = true;
+            renderGallery();
+            updateRegisterButtonState();
+        }).catch(error => console.error('Database initialization failed:', error));
     </script>
 </body>
 </html>
