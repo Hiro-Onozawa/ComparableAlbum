@@ -498,14 +498,19 @@
             border-radius: 8px;
             overflow: hidden;
             display: flex;
+            flex-direction: row;
             align-items: center;
             justify-content: center;
+        }
+
+        .comparison-display.overlay-mode {
+            flex-direction: column;
         }
 
         .comparison-side-by-side {
             display: flex;
             width: 100%;
-            height: 100%;
+            height: 75vh;
             gap: 10px;
             padding: 10px;
         }
@@ -529,19 +534,20 @@
         .comparison-overlay {
             position: relative;
             width: 100%;
-            height: 100%;
+            flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 10px;
+            overflow: hidden;
         }
 
         .comparison-overlay-container {
             position: relative;
             width: 100%;
-            height: 100%;
-            max-width: 500px;
-            max-height: 500px;
+            height: 75vh;
+            max-width: 90%;
+            max-height: 90%;
         }
 
         .comparison-overlay-base {
@@ -588,7 +594,11 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-top: 10px;
+            padding: 15px;
+            width: 100%;
+            flex-shrink: 0;
+            background-color: white;
+            border-top: 1px solid #ddd;
         }
 
         .comparison-slider {
@@ -678,6 +688,7 @@
         .comparison-thumbnail-item {
             position: relative;
             width: 100%;
+            max-width: 100px;
             aspect-ratio: 1;
             background-color: #e0e0e0;
             border-radius: 4px;
@@ -1402,6 +1413,7 @@
             const display = document.getElementById('comparisonDisplay');
 
             if (currentComparisonMethod === 'side-by-side') {
+                display.classList.remove('overlay-mode');
                 display.innerHTML = `
                     <div class="comparison-side-by-side">
                         <div class="comparison-side-image">
@@ -1413,6 +1425,7 @@
                     </div>
                 `;
             } else if (currentComparisonMethod === 'overlay') {
+                display.classList.add('overlay-mode');
                 display.innerHTML = `
                     <div class="comparison-overlay">
                         <div class="comparison-overlay-container">
