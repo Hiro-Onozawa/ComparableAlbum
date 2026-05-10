@@ -91,12 +91,36 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
+            position: relative;
         }
 
         .image-preview img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+        }
+
+        .btn-add-comparison {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(76, 175, 80, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .btn-add-comparison:hover {
+            background-color: rgba(76, 175, 80, 1);
         }
 
         .image-info {
@@ -265,6 +289,102 @@
             background-color: #da190b;
         }
 
+        .comparison-modal-content {
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .comparison-image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .comparison-thumbnail {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .comparison-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .comparison-thumbnail .btn-delete {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: rgba(244, 67, 54, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: background-color 0.3s;
+        }
+
+        .comparison-thumbnail .btn-delete:hover {
+            background-color: rgba(244, 67, 54, 1);
+        }
+
+        .btn-add-image {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-add-image:hover {
+            background-color: #45a049;
+        }
+
+        .form-section {
+            margin-bottom: 20px;
+        }
+
+        .form-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .original-image-preview {
+            width: 100%;
+            height: 200px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .original-image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
         .empty-state {
             text-align: center;
             padding: 60px 20px;
@@ -316,6 +436,36 @@
         </div>
     </div>
 
+    <div id="comparisonModal" class="modal" onclick="closeComparisonModal(event)">
+        <div class="modal-content comparison-modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">比較画像を登録</div>
+            <div class="form-section">
+                <div class="form-section-title">元画像</div>
+                <div class="original-image-preview" id="originalImagePreview"></div>
+            </div>
+            <div class="form-section">
+                <div class="form-section-title">登録済みの比較画像</div>
+                <div class="comparison-image-grid" id="comparisonImageGrid"></div>
+                <button type="button" class="btn-add-image" onclick="addComparisonImage()">+ 画像を追加</button>
+            </div>
+            <input type="file" id="comparisonImageInput" accept="image/*" onchange="handleComparisonImageSelect(event)" style="display: none;">
+            <div class="modal-buttons">
+                <button type="button" class="btn-cancel" onclick="closeComparisonModal()">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmDeleteModal" class="modal" onclick="closeConfirmDelete(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">確認</div>
+            <p style="margin-bottom: 20px; font-size: 14px; color: #333;">この比較画像を削除してもよろしいですか？</p>
+            <div class="modal-buttons">
+                <button type="button" class="btn-cancel" onclick="closeConfirmDelete()">キャンセル</button>
+                <button type="button" class="btn-save" onclick="confirmDeleteComparison()">削除</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const STORAGE_KEY = 'comparatorAlbumImages';
 
@@ -345,6 +495,7 @@
 
         function saveImage(imageData) {
             const images = getImages();
+            imageData.comparisonImages = imageData.comparisonImages || [];
             images.push(imageData);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(images));
         }
@@ -374,6 +525,7 @@
                 <div class="image-card">
                     <div class="image-preview">
                         <img src="${image.imageBase64}" alt="${image.title}">
+                        <button type="button" class="btn-add-comparison" onclick="openComparisonModal(${image.id})">+</button>
                     </div>
                     <div class="image-info">
                         <div class="image-header">
@@ -438,8 +590,106 @@
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape') {
                 closeModal();
+                closeComparisonModal();
+                closeConfirmDelete();
             }
         });
+
+        let currentComparisonImageId = null;
+        let deleteTargetId = null;
+
+        function openComparisonModal(imageId) {
+            const images = getImages();
+            const image = images.find(img => img.id === imageId);
+            if (!image) return;
+
+            currentComparisonImageId = imageId;
+
+            document.getElementById('originalImagePreview').innerHTML = `<img src="${image.imageBase64}" alt="${image.title}">`;
+            renderComparisonImages(image);
+            document.getElementById('comparisonModal').classList.add('active');
+        }
+
+        function closeComparisonModal(event) {
+            if (event && event.target.id !== 'comparisonModal') return;
+            document.getElementById('comparisonModal').classList.remove('active');
+            currentComparisonImageId = null;
+        }
+
+        function renderComparisonImages(image) {
+            const grid = document.getElementById('comparisonImageGrid');
+            const comparisonImages = image.comparisonImages || [];
+
+            if (comparisonImages.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1 / -1; color: #999; font-size: 14px; text-align: center; padding: 20px 0;">比較画像はまだ登録されていません</p>';
+                return;
+            }
+
+            grid.innerHTML = comparisonImages.map(comparison => `
+                <div class="comparison-thumbnail">
+                    <img src="${comparison.imageBase64}" alt="比較画像">
+                    <button type="button" class="btn-delete" onclick="openDeleteConfirm(${comparison.id})" title="削除">×</button>
+                </div>
+            `).join('');
+        }
+
+        function addComparisonImage() {
+            document.getElementById('comparisonImageInput').click();
+        }
+
+        function handleComparisonImageSelect(event) {
+            const file = event.target.files[0];
+            if (!file || currentComparisonImageId === null) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const images = getImages();
+                const imageIndex = images.findIndex(img => img.id === currentComparisonImageId);
+                if (imageIndex === -1) return;
+
+                if (!images[imageIndex].comparisonImages) {
+                    images[imageIndex].comparisonImages = [];
+                }
+
+                const comparison = {
+                    id: Date.now(),
+                    imageBase64: e.target.result
+                };
+                images[imageIndex].comparisonImages.push(comparison);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(images));
+
+                renderComparisonImages(images[imageIndex]);
+            };
+            reader.readAsDataURL(file);
+
+            event.target.value = '';
+        }
+
+        function openDeleteConfirm(comparisonImageId) {
+            deleteTargetId = comparisonImageId;
+            document.getElementById('confirmDeleteModal').classList.add('active');
+        }
+
+        function closeConfirmDelete(event) {
+            if (event && event.target.id !== 'confirmDeleteModal') return;
+            document.getElementById('confirmDeleteModal').classList.remove('active');
+            deleteTargetId = null;
+        }
+
+        function confirmDeleteComparison() {
+            if (currentComparisonImageId === null || deleteTargetId === null) return;
+
+            const images = getImages();
+            const imageIndex = images.findIndex(img => img.id === currentComparisonImageId);
+            if (imageIndex === -1) return;
+
+            images[imageIndex].comparisonImages = (images[imageIndex].comparisonImages || [])
+                .filter(comp => comp.id !== deleteTargetId);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(images));
+
+            closeConfirmDelete();
+            renderComparisonImages(images[imageIndex]);
+        }
 
         renderGallery();
     </script>
